@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35027.167
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CaloConverter.Core", "src\CaloConverter.Core\CaloConverter.Core.csproj", "{B4F3A7E1-9F12-4F55-8D11-3C2A6E9E0A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CaloConverter", "src\CaloConverter\CaloConverter.csproj", "{E9D4F2C8-1B23-4C66-9E22-7A8B5C4D1F22}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CaloConverter.Tests", "tests\CaloConverter.Tests\CaloConverter.Tests.csproj", "{C1A2B3D4-5E6F-4789-A012-3B4C5D6E7F33}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4F3A7E1-9F12-4F55-8D11-3C2A6E9E0A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4F3A7E1-9F12-4F55-8D11-3C2A6E9E0A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4F3A7E1-9F12-4F55-8D11-3C2A6E9E0A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4F3A7E1-9F12-4F55-8D11-3C2A6E9E0A11}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E9D4F2C8-1B23-4C66-9E22-7A8B5C4D1F22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E9D4F2C8-1B23-4C66-9E22-7A8B5C4D1F22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E9D4F2C8-1B23-4C66-9E22-7A8B5C4D1F22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E9D4F2C8-1B23-4C66-9E22-7A8B5C4D1F22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1A2B3D4-5E6F-4789-A012-3B4C5D6E7F33}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1A2B3D4-5E6F-4789-A012-3B4C5D6E7F33}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1A2B3D4-5E6F-4789-A012-3B4C5D6E7F33}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1A2B3D4-5E6F-4789-A012-3B4C5D6E7F33}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,665 @@
+<Window x:Class="CaloConverter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CaloConverter"
+        Width="980"
+        Height="660"
+        MinWidth="840"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource AppFontFamily}"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop"
+        Icon="pack://application:,,,/Assets/CaloConverter.ico"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46"
+                      ResizeBorderThickness="6"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="RootBorder"
+            Background="{StaticResource BgCanvasBrush}"
+            BorderBrush="{StaticResource BorderSubtleBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Custom Minimalist Title Bar -->
+            <Border Grid.Row="0"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,0,8,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Minimalist Brand Mark -->
+                        <Border Width="24"
+                                Height="24"
+                                CornerRadius="7"
+                                Background="{StaticResource AccentSoftBrush}"
+                                BorderBrush="{StaticResource AccentBorderBrush}"
+                                BorderThickness="1"
+                                Margin="0,0,10,0">
+                            <Grid>
+                                <Rectangle Width="9"
+                                           Height="9"
+                                           RadiusX="2"
+                                           RadiusY="2"
+                                           Fill="#52526B"
+                                           Margin="4,4,0,0"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Top" />
+                                <Rectangle Width="10"
+                                           Height="10"
+                                           RadiusX="2.5"
+                                           RadiusY="2.5"
+                                           Fill="{StaticResource AccentBrush}"
+                                           Margin="0,0,4,4"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Bottom" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="CaloConverter"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+
+                        <Border Background="{StaticResource AccentSoftBrush}"
+                                BorderBrush="{StaticResource AccentBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"
+                                Padding="6,1.5"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="WEBP"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentLightTextBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <Button Style="{StaticResource TitleBarButtonStyle}"
+                                Click="Minimize_Click"
+                                ToolTip="Minimizar">
+                            <Path Data="M 0,0 L 10,0"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.3" />
+                        </Button>
+                        <Button Style="{StaticResource TitleBarButtonStyle}"
+                                Click="MaximizeRestore_Click"
+                                ToolTip="Maximizar / Restaurar">
+                            <Path x:Name="MaxRestoreIcon"
+                                  Data="M 0.5,0.5 L 9.5,0.5 L 9.5,9.5 L 0.5,9.5 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.2"
+                                  Fill="Transparent" />
+                        </Button>
+                        <Button Style="{StaticResource TitleBarCloseButtonStyle}"
+                                Click="Close_Click"
+                                ToolTip="Cerrar">
+                            <Path Data="M 0,0 L 9,9 M 9,0 L 0,9"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.3"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Main Workspace: Queue (Left) + Settings Card (Right) -->
+            <Grid Grid.Row="1" Margin="20,18,20,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="304" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Column: Queue & Dropzone -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Queue Header Toolbar -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Cola de imágenes"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <Border Background="{StaticResource BgElevatedBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="99"
+                                    Padding="9,2"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding ItemCount, Converter={StaticResource CountToVis}}">
+                                <TextBlock Text="{Binding QueueCountLabel}"
+                                           FontSize="11.5"
+                                           FontWeight="Medium"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Command="{Binding AddFilesCommand}"
+                                    Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M 6,1 L 6,11 M 1,6 L 11,6"
+                                          Stroke="{StaticResource AccentLightTextBrush}"
+                                          StrokeThickness="1.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,7,0" />
+                                    <TextBlock Text="Archivos" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Command="{Binding AddFolderCommand}"
+                                    Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M 1,3 C 1,2.2 1.6,1.6 2.4,1.6 L 5,1.6 L 6.3,3 L 11.6,3 C 12.4,3 13,3.6 13,4.4 L 13,10.2 C 13,11 12.4,11.6 11.6,11.6 L 2.4,11.6 C 1.6,11.6 1,11 1,10.2 Z"
+                                          Stroke="{StaticResource AccentLightTextBrush}"
+                                          StrokeThickness="1.3"
+                                          Fill="Transparent"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,7,0" />
+                                    <TextBlock Text="Carpeta" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Command="{Binding ClearQueueCommand}"
+                                    ToolTip="Vaciar la lista">
+                                <TextBlock Text="Limpiar"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Empty State Dropzone Card -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderStrongBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="14"
+                            Visibility="{Binding ItemCount, Converter={StaticResource CountToVis}, ConverterParameter=Invert}">
+                        <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Margin="32">
+                            <Border Width="62"
+                                    Height="62"
+                                    CornerRadius="18"
+                                    Background="{StaticResource AccentSoftBrush}"
+                                    BorderBrush="{StaticResource AccentBorderBrush}"
+                                    BorderThickness="1"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,18">
+                                <Path Data="M 14,22 L 14,6 M 8,12 L 14,6 L 20,12 M 4,22 L 4,24 C 4,25.6 5.3,27 7,27 L 21,27 C 22.7,27 24,25.6 24,24 L 24,22"
+                                      Stroke="{StaticResource AccentLightTextBrush}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="28"
+                                      Height="28"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+
+                            <TextBlock Text="Arrastrá tus imágenes o carpetas aquí"
+                                       FontSize="16.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       HorizontalAlignment="Center" />
+
+                            <TextBlock Text="JPG, PNG, HEIC, AVIF, GIF, BMP, TIFF, ICO, SVG, PSD, RAW y más → WebP"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       MaxWidth="420"
+                                       Margin="0,8,0,22" />
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Style="{StaticResource SoftVioletButtonStyle}"
+                                        Command="{Binding AddFilesCommand}"
+                                        Padding="16,9"
+                                        Margin="0,0,10,0"
+                                        Content="Seleccionar archivos" />
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Command="{Binding AddFolderCommand}"
+                                        Padding="16,9"
+                                        Content="Seleccionar carpeta" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Active Queue Card -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Visibility="{Binding ItemCount, Converter={StaticResource CountToVis}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Subtle Top Hint Bar -->
+                            <Border Grid.Row="0"
+                                    Background="#16161F"
+                                    BorderBrush="{StaticResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    CornerRadius="14,14,0,0"
+                                    Padding="14,8">
+                                <TextBlock Text="Podés seguir arrastrando más imágenes o carpetas en cualquier momento"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                            </Border>
+
+                            <!-- Virtualized Queue List -->
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding Items}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ItemContainerStyle="{StaticResource QueueListBoxItemStyle}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ToolTip="{Binding TooltipDetails}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Format Pill -->
+                                            <Border Grid.Column="0"
+                                                    Background="{StaticResource AccentSoftBrush}"
+                                                    BorderBrush="#362A54"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Width="48"
+                                                    Height="26"
+                                                    Margin="0,0,12,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FormatBadge}"
+                                                           FontSize="10"
+                                                           FontWeight="Bold"
+                                                           Foreground="{StaticResource AccentLightTextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+
+                                            <!-- Name & Size Info -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding FileName}"
+                                                           FontSize="13"
+                                                           FontWeight="Medium"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding SizeSummary}"
+                                                           FontSize="11.5"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,2,0,0" />
+                                            </StackPanel>
+
+                                            <!-- Status Pill -->
+                                            <Border Grid.Column="2"
+                                                    Background="{Binding Status, Converter={StaticResource StatusToBgBrush}}"
+                                                    CornerRadius="99"
+                                                    Padding="10,4"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusLabel}"
+                                                           FontSize="11.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding Status, Converter={StaticResource StatusToTextBrush}}" />
+                                            </Border>
+
+                                            <!-- Remove Row Button -->
+                                            <Button Grid.Column="3"
+                                                    Style="{StaticResource RowRemoveButtonStyle}"
+                                                    Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Quitar de la cola"
+                                                    VerticalAlignment="Center">
+                                                <Path Data="M 0,0 L 7,7 M 7,0 L 0,7"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      StrokeThickness="1.3"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Right Column: Settings Card -->
+                <Border Grid.Column="2"
+                        Background="{StaticResource BgCardBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Ajustes"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       Margin="0,0,0,16" />
+
+                            <!-- Quality Slider -->
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Calidad WebP"
+                                           FontSize="12.5"
+                                           FontWeight="Medium"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right"
+                                        Background="{StaticResource AccentSoftBrush}"
+                                        BorderBrush="{StaticResource AccentBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="8,2">
+                                    <TextBlock Text="{Binding QualityBadge}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentLightTextBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <Slider Style="{StaticResource ModernSliderStyle}"
+                                    Minimum="1"
+                                    Maximum="100"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding Quality, Mode=TwoWay}"
+                                    IsEnabled="{Binding IsQualitySliderEnabled}" />
+
+                            <Grid Margin="0,2,0,14">
+                                <TextBlock Text="Más liviano" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="Mayor calidad" FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right" />
+                            </Grid>
+
+                            <!-- Lossless Toggle -->
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Sin pérdida (Lossless)"
+                                               FontSize="12.5"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Calidad exacta, archivos más pesados"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <CheckBox HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"
+                                          Style="{StaticResource ModernToggleSwitchStyle}"
+                                          IsChecked="{Binding Lossless, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}" />
+                            </Grid>
+
+                            <Rectangle Height="1" Fill="{StaticResource DividerBrush}" Margin="0,0,0,16" />
+
+                            <!-- Output Location -->
+                            <TextBlock Text="Carpeta de salida"
+                                       FontSize="12.5"
+                                       FontWeight="Medium"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,8" />
+
+                            <Border Background="{StaticResource BgInputBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="9"
+                                    Padding="3">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton Grid.Column="0"
+                                                 GroupName="OutputMode"
+                                                 Content="Misma carpeta"
+                                                 Style="{StaticResource SegmentedRadioStyle}"
+                                                 IsChecked="{Binding UseSameFolder, Mode=TwoWay}"
+                                                 IsEnabled="{Binding IsIdle}" />
+                                    <RadioButton Grid.Column="1"
+                                                 GroupName="OutputMode"
+                                                 Content="Personalizada"
+                                                 Style="{StaticResource SegmentedRadioStyle}"
+                                                 IsChecked="{Binding UseCustomOutputFolder, Mode=TwoWay}"
+                                                 IsEnabled="{Binding IsIdle}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Custom Folder Selector -->
+                            <StackPanel Margin="0,10,0,0"
+                                        Visibility="{Binding UseCustomOutputFolder, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0"
+                                            Background="{StaticResource BgInputBrush}"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="10,7"
+                                            Margin="0,0,6,0"
+                                            ToolTip="{Binding CustomOutputFolderDisplay}">
+                                        <TextBlock Text="{Binding CustomOutputFolderDisplay}"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <Button Grid.Column="1"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Command="{Binding ChooseOutputFolderCommand}"
+                                            Padding="10,7"
+                                            Content="Elegir" />
+                                </Grid>
+
+                                <CheckBox Content="Conservar subcarpetas"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          IsChecked="{Binding PreserveSubfolders, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          Margin="0,9,0,0" />
+                            </StackPanel>
+
+                            <Rectangle Height="1" Fill="{StaticResource DividerBrush}" Margin="0,16,0,16" />
+
+                            <!-- Resize Option -->
+                            <Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Redimensionar"
+                                               FontSize="12.5"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Reduce si excede el tamaño máximo"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <CheckBox HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"
+                                          Style="{StaticResource ModernToggleSwitchStyle}"
+                                          IsChecked="{Binding ResizeEnabled, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0"
+                                  Visibility="{Binding ResizeEnabled, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Ancho máx. (px)"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="{Binding MaxWidthText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsIdle}"
+                                             PreviewTextInput="NumericTextBox_PreviewTextInput"
+                                             MaxLength="5" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Alto máx. (px)"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                             Text="{Binding MaxHeightText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsIdle}"
+                                             PreviewTextInput="NumericTextBox_PreviewTextInput"
+                                             MaxLength="5" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Rectangle Height="1" Fill="{StaticResource DividerBrush}" Margin="0,16,0,14" />
+
+                            <!-- Extra Compact Options -->
+                            <StackPanel>
+                                <CheckBox Content="Quitar metadatos EXIF"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          IsChecked="{Binding StripMetadata, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          ToolTip="Elimina datos de cámara y GPS manteniendo el perfil de color"
+                                          Margin="0,0,0,10" />
+
+                                <CheckBox Content="Sobrescribir si ya existe"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          IsChecked="{Binding OverwriteExisting, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          ToolTip="Si está desactivado, agrega (1), (2), etc. para evitar sobrescribir"
+                                          Margin="0,0,0,10" />
+
+                                <CheckBox Content="Eliminar originales al terminar"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          IsChecked="{Binding DeleteOriginals, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsIdle}"
+                                          ToolTip="Borra cada archivo original solo después de confirmar que el .webp se creó correctamente" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Bottom Action & Progress Footer -->
+            <Border Grid.Row="2"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,13">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,22,0">
+                        <TextBlock Text="{Binding StatusText}"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,0,7" />
+                        <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="{Binding ProgressPercent}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding OpenOutputFolderCommand}"
+                                Visibility="{Binding HasLastOutputFolder, Converter={StaticResource BoolToVis}}"
+                                Padding="14,10"
+                                Margin="0,0,10,0"
+                                Content="Abrir carpeta" />
+
+                        <Button Style="{StaticResource ActionButtonStyle}"
+                                Command="{Binding StartOrCancelCommand}"
+                                Content="{Binding PrimaryActionText}"
+                                MinWidth="168" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Full-Window Drag-Over Overlay -->
+            <Border Grid.Row="1"
+                    Grid.RowSpan="2"
+                    Background="#E2111116"
+                    Visibility="{Binding IsDragOver, Converter={StaticResource BoolToVis}}"
+                    IsHitTestVisible="False">
+                <Border Margin="24"
+                        CornerRadius="16"
+                        Background="{StaticResource AccentSoftBrush}"
+                        BorderBrush="{StaticResource AccentBrush}"
+                        BorderThickness="2">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Soltá para agregar a CaloConverter"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Archivos de imagen o carpetas completas"
+                                   FontSize="13"
+                                   Foreground="{StaticResource AccentLightTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

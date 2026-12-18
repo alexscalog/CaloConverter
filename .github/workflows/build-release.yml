@@ -1,0 +1,98 @@
+name: Build & Release CaloConverter (Windows Portable)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-portable:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore solution
+        run: dotnet restore CaloConverter.sln
+
+      - name: Run core unit tests
+        run: dotnet test tests/CaloConverter.Tests/CaloConverter.Tests.csproj -c Release --no-restore --verbosity normal
+
+      - name: Publish single-file portable EXE (win-x64)
+        run: |
+          dotnet publish src/CaloConverter/CaloConverter.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o publish
+
+      - name: Verify portable EXE self-test
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Get-Location) "publish\CaloConverter.exe"
+          if (-not (Test-Path $exe)) {
+            throw "CaloConverter.exe was not generated."
+          }
+          $sizeMB = [Math]::Round((Get-Item $exe).Length / 1MB, 2)
+          Write-Host "Built portable executable: $exe ($sizeMB MB)"
+
+          $proc = Start-Process -FilePath $exe -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          if ($proc.ExitCode -ne 0) {
+            throw "CaloConverter.exe --self-test failed with exit code $($proc.ExitCode)"
+          }
+          Write-Host "Self-test passed (exit code 0)!"
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CaloConverter-win-x64-portable
+          path: publish/CaloConverter.exe
+          if-no-files-found: error
+
+      - name: Create GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $exe = "publish/CaloConverter.exe"
+          $notes = @"
+          ## CaloConverter $tag — Portable para Windows (x64)
+
+          Ejecutable **portable directo** (no requiere instalación ni tener .NET instalado).
+
+          ### Cómo usar
+          1. Descargá **CaloConverter.exe** desde los archivos adjuntos abajo.
+          2. Hacé doble clic para abrirlo (si Windows SmartScreen muestra aviso por ser una app nueva sin firma, tocá *Más información → Ejecutar de todas formas*).
+          3. Arrastrá tus imágenes o carpetas a la ventana y hacé clic en **Convertir a WebP**.
+
+          ### Características
+          - Conversión por lotes multi-hilo a **WebP** (JPG, PNG, HEIC, AVIF, GIF animado, BMP, TIFF, ICO, SVG, PSD, RAW y más).
+          - Control de calidad (1–100%) y modo **Sin pérdida (Lossless)**.
+          - Carpeta de salida (misma carpeta o personalizada conservando subcarpetas).
+          - Redimensionado opcional proporcional (solo reduce).
+          - Opción de quitar metadatos EXIF, sobrescribir existentes y eliminar originales al terminar.
+          "@
+
+          $exists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exe --clobber
+          } else {
+            gh release create $tag $exe --title "CaloConverter $tag (Windows Portable)" --notes $notes
+          }
