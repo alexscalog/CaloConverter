@@ -615,7 +615,7 @@
                         <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
                                      Minimum="0"
                                      Maximum="100"
-                                     Value="{Binding ProgressPercent}" />
+                                     Value="{Binding ProgressPercent, Mode=OneWay}" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
