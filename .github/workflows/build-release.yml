@@ -41,27 +41,48 @@ jobs:
             -p:DebugSymbols=false `
             -o publish
 
-      - name: Verify portable EXE self-test
+      - name: Verify portable EXE GUI + conversion self-test
         shell: pwsh
         run: |
           $exe = Join-Path (Get-Location) "publish\CaloConverter.exe"
+          $log = Join-Path (Get-Location) "publish\selftest.log"
+          $shot = Join-Path (Get-Location) "publish\CaloConverter_screenshot.png"
           if (-not (Test-Path $exe)) {
             throw "CaloConverter.exe was not generated."
           }
           $sizeMB = [Math]::Round((Get-Item $exe).Length / 1MB, 2)
           Write-Host "Built portable executable: $exe ($sizeMB MB)"
 
-          $proc = Start-Process -FilePath $exe -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          $proc = Start-Process -FilePath $exe -ArgumentList "--self-test", "--log", $log, "--screenshot", $shot -Wait -PassThru -NoNewWindow
+          if (Test-Path $log) {
+            Write-Host "=== Self-test log ==="
+            Get-Content $log
+            Write-Host "====================="
+          }
+          $crash1 = Join-Path $env:LOCALAPPDATA "CaloConverter\crash.log"
+          $crash2 = Join-Path $env:TEMP "CaloConverter_crash.log"
+          foreach ($cf in @($crash1, $crash2)) {
+            if (Test-Path $cf) {
+              Write-Host "=== Crash log ($cf) ==="
+              Get-Content $cf
+              Write-Host "======================="
+            }
+          }
           if ($proc.ExitCode -ne 0) {
             throw "CaloConverter.exe --self-test failed with exit code $($proc.ExitCode)"
           }
-          Write-Host "Self-test passed (exit code 0)!"
+          if (-not (Test-Path $shot)) {
+            throw "GUI screenshot was not produced by self-test."
+          }
+          Write-Host "Full GUI + conversion self-test passed (exit code 0)!"
 
       - name: Upload portable artifact
         uses: actions/upload-artifact@v4
         with:
           name: CaloConverter-win-x64-portable
-          path: publish/CaloConverter.exe
+          path: |
+            publish/CaloConverter.exe
+            publish/CaloConverter_screenshot.png
           if-no-files-found: error
 
       - name: Create GitHub Release on tag

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CaloConverter.Helpers;
 using CaloConverter.ViewModels;
 
@@ -15,6 +16,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        TryLoadWindowIcon();
+
         _viewModel = new MainViewModel();
         _initialPaths = initialPaths ?? Array.Empty<string>();
         DataContext = _viewModel;
@@ -22,6 +25,18 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => WindowVisualHelper.ApplyModernWindowChrome(this);
         StateChanged += MainWindow_StateChanged;
         Loaded += MainWindow_Loaded;
+    }
+
+    private void TryLoadWindowIcon()
+    {
+        try
+        {
+            Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Assets/CaloConverter.ico", UriKind.Absolute));
+        }
+        catch
+        {
+            // Keep default executable icon if resource decoding fails
+        }
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)

@@ -15,7 +15,6 @@
         DragOver="Window_DragOver"
         DragLeave="Window_DragLeave"
         Drop="Window_Drop"
-        Icon="pack://application:,,,/Assets/CaloConverter.ico"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
